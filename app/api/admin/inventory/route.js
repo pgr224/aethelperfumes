@@ -1,8 +1,11 @@
 import prisma from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/adminAuth';
 
 export async function GET() {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     try {
         const products = await prisma.product.findMany({
             select: {
@@ -45,6 +48,8 @@ export async function GET() {
 }
 
 export async function PATCH(request) {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     try {
         const { id, stock } = await request.json();
 

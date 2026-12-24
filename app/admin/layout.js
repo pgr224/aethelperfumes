@@ -127,15 +127,17 @@ export default function AdminLayout({ children }) {
                                 <>
                                     <SectionLabel label="Operations" />
                                     <NavItem href="/admin" label="Dashboard Overview" />
-                                    <NavItem href="/admin/orders" label="Order History" />
+                                    <NavItem href="/admin/analytics" label="Site Analytics & Telemetry" />
+                                    <NavItem href="/admin/orders" label="Orders & Invoices" />
                                     {isAdmin && <NavItem href="/admin/abandoned" label="Abandoned Intel" />}
 
                                     {isAdmin && (
                                         <>
-                                            <SectionLabel label="Catalog" />
+                                            <SectionLabel label="Catalog & Marketing" />
                                             <NavItem href="/admin/categories" label="Category Navigator" />
                                             <NavItem href="/admin/products" label="Product Management" />
                                             <NavItem href="/admin/inventory" label="Inventory & Stock" />
+                                            <NavItem href="/admin/whatsapp" label="WhatsApp Campaigns" />
                                         </>
                                     )}
 
@@ -162,11 +164,14 @@ export default function AdminLayout({ children }) {
 
                                     {isAdmin && (
                                         <>
-                                            <SectionLabel label="Infrastructure" />
+                                            <SectionLabel label="Infrastructure & Logistics" />
+                                            <NavItem href="/admin/logistics" label="Transport & Indian Carriers" />
+                                            <NavItem href="/admin/integrations" label="Payment & Gateway APIs" />
                                             <NavItem href="/admin/settings" label="Financial & System" />
                                             <NavItem href="/admin/newsletter" label="Mail Broadcast" />
                                         </>
                                     )}
+
                                 </>
                             );
                         })()}

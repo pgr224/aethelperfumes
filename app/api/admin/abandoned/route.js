@@ -1,8 +1,11 @@
 import prisma from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/adminAuth';
 
 export async function GET() {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     try {
         const settings = await prisma.siteSetting.findMany();
         const settingsMap = settings.reduce((acc, curr) => {

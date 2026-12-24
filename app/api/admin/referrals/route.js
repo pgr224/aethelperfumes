@@ -1,8 +1,11 @@
 import prisma from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/adminAuth';
 
 export async function GET(request) {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     try {
         // 1. Heatmap Data: Group successful referrals by city of the referee (from their orders)
         // Since Referral model doesn't have city, we look at completed orders of referees
@@ -63,6 +66,8 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     try {
         const { userId, tier } = await request.json();
         

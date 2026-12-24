@@ -219,3 +219,17 @@ model Testimonial {
   isActive   Boolean  @default(true)
   createdAt  DateTime @default(now())
 }
+
+model AnalyticsLog {
+  id         Int      @id @default(autoincrement())
+  eventType  String   // "pageview", "product_view", "add_to_cart", "cookie_consent", "search", "ad_click"
+  path       String?
+  productId  Int?
+  sessionId  String?
+  referrer   String?
+  userAgent  String?
+  device     String?  // "mobile", "tablet", "desktop"
+  metadata   String?  // JSON string
+  createdAt  DateTime @default(now())
+}
+

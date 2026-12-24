@@ -4,7 +4,10 @@ import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { readJsonResponse } from '@/lib/read-json-response';
 
+import ThemeToggle from './ThemeToggle';
+
 export default function Header({ previewSettings = null, isPreview = false }) {
+
     const pathname = usePathname();
     const [isScrolled, setIsScrolled] = useState(false);
 
@@ -115,10 +118,12 @@ export default function Header({ previewSettings = null, isPreview = false }) {
                     <Link href="/contact" style={{ color: '#000' }}>Contact</Link>
                 </nav>
 
-                <div className="nav-icons" style={{ color: '#000' }}>
-                    <button className="nav-icon" onClick={() => setIsSearchOpen(true)} style={{ color: '#000' }}>
+                <div className="nav-icons" style={{ color: 'var(--color-black)' }}>
+                    <ThemeToggle />
+                    <button className="nav-icon" onClick={() => setIsSearchOpen(true)} aria-label="Search">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                     </button>
+
                     <Link href="/cart" className="nav-icon" style={{ color: '#000' }}>
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                         {cartCount > 0 && <span className="badge" style={{ background: '#000', color: '#fff' }}>{cartCount}</span>}

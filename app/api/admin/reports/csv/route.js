@@ -1,8 +1,11 @@
 import prisma from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/adminAuth';
 
 export async function GET(request) {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     try {
         const { searchParams } = new URL(request.url);
         const startDate = searchParams.get('startDate');

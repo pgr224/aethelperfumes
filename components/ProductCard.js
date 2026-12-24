@@ -22,7 +22,7 @@ export default function ProductCard({ product }) {
     const showToast = (message, type = 'success') => {
         const toast = document.createElement('div');
         toast.className = `toast show toast-${type}`;
-        toast.innerHTML = `<span>${type === 'success' ? '✨' : 'ℹ️'} ${message}</span>`;
+        toast.textContent = `${type === 'success' ? '✨' : 'ℹ️'} ${message}`;
         document.body.appendChild(toast);
         setTimeout(() => toast.remove(), 3000);
     };

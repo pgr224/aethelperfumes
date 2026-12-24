@@ -2,6 +2,8 @@
 import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import ProductGrid from '@/components/ProductGrid';
+import PincodeChecker from '@/components/PincodeChecker';
+
 
 export default function ProductDetail({ params }) {
     const resolvedParams = use(params);
@@ -38,7 +40,7 @@ export default function ProductDetail({ params }) {
                     // Show success toast
                     const toast = document.createElement('div');
                     toast.className = 'toast show toast-success';
-                    toast.innerHTML = `<span>✨ Added ${quantity} item(s) to cart</span>`;
+                    toast.textContent = `✨ Added ${quantity} item(s) to cart`;
                     document.body.appendChild(toast);
                     setTimeout(() => toast.remove(), 3000);
                     window.dispatchEvent(new Event('cart-updated'));
@@ -100,12 +102,12 @@ export default function ProductDetail({ params }) {
                         <div className="product-info-price">
                             {product.salePrice ? (
                                 <>
-                                    <span className="current">${product.salePrice.toFixed(2)}</span>
-                                    <span className="original">${product.price.toFixed(2)}</span>
+                                    <span className="current">₹{product.salePrice.toLocaleString('en-IN')}</span>
+                                    <span className="original">₹{product.price.toLocaleString('en-IN')}</span>
                                     <span className="discount">-{Math.round((1 - product.salePrice / product.price) * 100)}%</span>
                                 </>
                             ) : (
-                                <span className="current">${product.price.toFixed(2)}</span>
+                                <span className="current">₹{(product.price || 0).toLocaleString('en-IN')}</span>
                             )}
                         </div>
 
@@ -113,9 +115,9 @@ export default function ProductDetail({ params }) {
 
                         <div className="product-info-notes">
                             <h4>Olfactory Profile</h4>
-                            <p>{product.notes}</p>
+                            <p>{product.notes || 'Curated blend of rare accords.'}</p>
                             <div style={{ marginTop: '10px', fontSize: '0.8rem', color: 'var(--color-gold)' }}>
-                                Concentration: {product.volume}
+                                Concentration: {product.volume || '100ml Extrait'}
                             </div>
                         </div>
 
@@ -134,14 +136,37 @@ export default function ProductDetail({ params }) {
                                 onClick={addToCart}
                                 disabled={adding || !product.inStock || product.stock === 0}
                             >
-                                {adding ? 'Adding...' : (!product.inStock || product.stock === 0) ? 'Out of Stock' : 'Add to Collection'}
+                                {adding ? 'Adding...' : (!product.inStock || product.stock === 0) ? 'Out of Stock' : 'Add to Cart'}
                             </button>
-                            <button className="btn btn-outline btn-lg">❤️ Wishlist</button>
                         </div>
 
-                        <div style={{ marginTop: '30px', fontSize: '0.85rem', color: 'var(--color-gray)' }}>
-                            ✨ Complimentary gift wrapping on all orders • 🚚 3-5 day premium delivery
+                        {/* Pincode Serviceability Widget */}
+                        <PincodeChecker />
+
+                        <div style={{ marginTop: '20px', fontSize: '0.85rem', color: 'var(--color-gray)' }}>
+                            ✨ Express Delivery across India • 🛡️ 100% Authentic Luxury Fragrance
                         </div>
+
+                        {/* JSON-LD Schema Markup for SEO */}
+                        <script
+                            type="application/ld+json"
+                            dangerouslySetInnerHTML={{
+                                __html: JSON.stringify({
+                                    '@context': 'https://schema.org/',
+                                    '@type': 'Product',
+                                    name: product.name,
+                                    image: mainImage,
+                                    description: product.description,
+                                    offers: {
+                                        '@type': 'Offer',
+                                        priceCurrency: 'INR',
+                                        price: product.salePrice || product.price,
+                                        availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+                                    }
+                                })
+                            }}
+                        />
+
                     </div>
                 </div>
 

@@ -6,21 +6,45 @@ import ThemeConfig from '@/components/ThemeConfig';
 import PromoBar from '@/components/PromoBar';
 import ReferralHydrator from '@/components/ReferralHydrator';
 import Heartbeat from '@/components/Heartbeat';
+import AnalyticsTracker from '@/components/AnalyticsTracker';
+import CookieBanner from '@/components/CookieBanner';
 
 export const metadata = {
-  title: 'AETHEL PARFUMS | Secret for a Luxurious Life',
-  description: 'Experience the Kings and Queens Collections from Aethel Parfums. Extraordinary fragrances crafted for a luxurious life.',
+  metadataBase: new URL('https://aethelparfums.com'),
+  title: {
+    default: 'AETHEL PARFUMS | Haute Parfumerie & Luxury Fragrances',
+    template: '%s | AETHEL PARFUMS'
+  },
+  description: 'Discover extraordinary niche perfume creations, royal extraits, and artisanal fragrances crafted for a regal sensory experience.',
+  keywords: ['luxury perfume', 'niche fragrance', 'extrait de parfum', 'artisanal scents', 'indian luxury perfume', 'aethel parfums'],
+  openGraph: {
+    title: 'AETHEL PARFUMS | Haute Parfumerie & Luxury Fragrances',
+    description: 'Discover extraordinary niche perfume creations and royal extraits.',
+    url: 'https://aethelparfums.com',
+    siteName: 'AETHEL PARFUMS',
+    locale: 'en_IN',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'AETHEL PARFUMS',
+    description: 'Haute Parfumerie & Luxury Fragrances',
+  },
   icons: {
     icon: '/favicon.ico',
     shortcut: '/favicon.ico',
     apple: '/favicon.ico',
   },
+  robots: {
+    index: true,
+    follow: true,
+  }
 };
 
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
+  maximumScale: 5,
 };
 
 export default function RootLayout({ children }) {
@@ -34,7 +58,9 @@ export default function RootLayout({ children }) {
         <Footer />
         <Suspense fallback={null}>
           <ReferralHydrator />
+          <AnalyticsTracker />
         </Suspense>
+        <CookieBanner />
         <Heartbeat />
         <div id="toast-container"></div>
       </body>

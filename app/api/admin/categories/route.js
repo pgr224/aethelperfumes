@@ -1,6 +1,7 @@
 import prisma from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/adminAuth';
 
 export async function GET() {
     try {
@@ -19,6 +20,8 @@ export async function GET() {
 }
 
 export async function POST(request) {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     try {
         const body = await request.json();
         const { name, slug, description, image } = body;
@@ -29,7 +32,8 @@ export async function POST(request) {
 
         return NextResponse.json({ success: true, category });
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        console.error('Categories POST error:', error);
+        return NextResponse.json({ error: 'Failed to create category' }, { status: 500 });
     }
 }
 

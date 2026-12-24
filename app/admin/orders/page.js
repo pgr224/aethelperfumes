@@ -1,5 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
+import GSTInvoiceModal from '@/components/GSTInvoiceModal';
+import { Printer, MessageSquare } from 'lucide-react';
 
 const STATUS_PIPELINE = ['pending', 'processing', 'shipped', 'out_for_delivery', 'delivered'];
 const ALL_STATUSES = ['pending', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'cancel_requested', 'return_requested'];
@@ -30,10 +32,12 @@ export default function AdminOrders() {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedOrder, setSelectedOrder] = useState(null);
+    const [showGstModal, setShowGstModal] = useState(false);
     const [updating, setUpdating] = useState(false);
     const [showHistory, setShowHistory] = useState(false);
     const [showCancelModal, setShowCancelModal] = useState(false);
     const [cancelReason, setCancelReason] = useState('');
+
     const [filters, setFilters] = useState({
         search: '',
         status: 'all',
@@ -467,8 +471,38 @@ export default function AdminOrders() {
                                 >
                                     {updating ? 'Synchronizing...' : 'Advance Pipeline'}
                                 </button>
+
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '8px' }}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowGstModal(true)}
+                                        className="btn btn-outline"
+                                        style={{ padding: '8px', fontSize: '0.78rem', borderColor: 'var(--color-gold)', color: 'var(--color-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                                    >
+                                        <Printer size={14} /> Print GST Invoice
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            const phone = selectedOrder.phone || '9876543210';
+                                            const cleanPhone = phone.replace(/\D/g, '');
+                                            const formattedPhone = cleanPhone.startsWith('91') ? cleanPhone : `91${cleanPhone}`;
+                                            const text = `✨ Hello ${selectedOrder.firstName}! Status update regarding your AETHEL Parfums Order #${selectedOrder.orderNumber}: Current Status is ${selectedOrder.status.toUpperCase()}.`;
+                                            window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(text)}`, '_blank');
+                                        }}
+                                        className="btn btn-outline"
+                                        style={{ padding: '8px', fontSize: '0.78rem', borderColor: '#25d366', color: '#25d366', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                                    >
+                                        <MessageSquare size={14} /> WhatsApp User
+                                    </button>
+                                </div>
                             </div>
                         </div>
+
+                        {showGstModal && (
+                            <GSTInvoiceModal order={selectedOrder} onClose={() => setShowGstModal(false)} />
+                        )}
+
 
                         {/* STATUS HISTORY TIMELINE */}
                         <div style={{ background: 'var(--color-black-light)', padding: '2rem', borderRadius: 'var(--border-radius-lg)', border: '1px solid rgba(255,255,255,0.05)' }}>

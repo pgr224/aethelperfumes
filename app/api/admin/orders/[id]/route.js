@@ -1,23 +1,9 @@
 import prisma from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
-import jwt from 'jsonwebtoken';
-import { cookies } from 'next/headers';
+import { getAdminUser } from '@/lib/adminAuth';
 import { isValidTransition, buildStatusEntry, appendStatusHistory } from '@/lib/cancellation';
-import { getJwtSecret } from '@/lib/jwt-secret';
 
-async function getAdminUser() {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('admin_token');
-    if (!token) return null;
-    try {
-        const decoded = jwt.verify(token.value, getJwtSecret());
-        if (decoded.role !== 'admin' && decoded.role !== 'manager') return null;
-        return decoded;
-    } catch {
-        return null;
-    }
-}
 
 export async function PATCH(request, { params }) {
     try {

@@ -1,6 +1,7 @@
 import prisma from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/adminAuth';
 
 export async function GET() {
     try {
@@ -13,8 +14,8 @@ export async function GET() {
 
         // Default settings if they don't exist
         const defaultSettings = {
-            currency: 'USD',
-            currencySymbol: '$',
+            currency: 'INR',
+            currencySymbol: '₹',
             paymentMethod: 'stripe',
             gatewayMode: 'test',
             taxRate: '0',
@@ -27,11 +28,14 @@ export async function GET() {
             settings: { ...defaultSettings, ...settingsMap } 
         });
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        console.error('Settings GET error:', error);
+        return NextResponse.json({ error: 'Failed to load settings' }, { status: 500 });
     }
 }
 
 export async function POST(request) {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     try {
         const body = await request.json();
         
@@ -48,7 +52,8 @@ export async function POST(request) {
 
         return NextResponse.json({ success: true });
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        console.error('Settings POST error:', error);
+        return NextResponse.json({ error: 'Failed to save settings' }, { status: 500 });
     }
 }
 

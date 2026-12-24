@@ -1,8 +1,11 @@
 import prisma from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/adminAuth';
 
 export async function PATCH(request, { params }) {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     try {
         const { id } = params;
         const body = await request.json();
@@ -19,6 +22,8 @@ export async function PATCH(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     try {
         const { id } = params;
         

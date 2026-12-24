@@ -1,8 +1,11 @@
 import prisma from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/adminAuth';
 
 export async function GET() {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     try {
         const coupons = await prisma.coupon.findMany({
             orderBy: { createdAt: 'desc' }
@@ -14,6 +17,8 @@ export async function GET() {
 }
 
 export async function POST(request) {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     try {
         const body = await request.json();
         const { code, discountType, discountValue, minOrderAmount, maxDiscount, expiryDate, usageLimit, isActive } = body;
@@ -40,7 +45,7 @@ export async function POST(request) {
         if (error.code === 'P2002') {
             return NextResponse.json({ error: 'Coupon code already exists' }, { status: 400 });
         }
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return NextResponse.json({ error: 'Failed to create coupon' }, { status: 500 });
     }
 }
 

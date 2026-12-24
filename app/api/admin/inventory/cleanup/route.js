@@ -2,8 +2,11 @@ import prisma from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { sendRecoveryEmail } from '@/lib/mail';
+import { requireAdmin } from '@/lib/adminAuth';
 
 export async function POST() {
+    const denied = await requireAdmin();
+    if (denied) return denied;
     try {
         const now = new Date();
         const results = {
