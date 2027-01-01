@@ -12,6 +12,12 @@ import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
+export const metadata = {
+  alternates: {
+    canonical: '/',
+  },
+};
+
 export default async function Home() {
   let featuredProducts = [];
   let settings = {};
@@ -78,7 +84,7 @@ export default async function Home() {
         <div className="container">
           <div className="section-header">
             <span className="section-subtitle">New Arrivals</span>
-            <h2 className="section-title">Just Unveiled</h2>
+            <h2 className="section-title">Newly Unveiled</h2>
             <p className="section-desc">The newest additions to our olfactory library, pushing the boundaries of traditional perfumery.</p>
           </div>
 

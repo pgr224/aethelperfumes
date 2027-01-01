@@ -82,8 +82,8 @@ export default function DashboardPage() {
                         <div className="card-glass promo-card mt-4">
                             <h3>Discover Your Signature</h3>
                             <p>As a registered member, claim your complimentary 5ml discovery sample.</p>
-                            <Link href="/products/5ml-signature-sample" className="btn btn-outline btn-full mt-3">
-                                Claim Sample
+                            <Link href="/products/aethel-signature" className="btn btn-outline btn-full mt-3">
+                                Explore Signature
                             </Link>
                         </div>
                     </div>
@@ -222,7 +222,7 @@ export default function DashboardPage() {
                     gap: 12px;
                     background: none;
                     border: none;
-                    color: #888;
+                    color: #b8acbf;
                     padding: 15px;
                     text-align: left;
                     font-size: 1rem;
@@ -342,7 +342,7 @@ export default function DashboardPage() {
                     text-align: left;
                     padding: 15px;
                     border-bottom: 1px solid rgba(255,255,255,0.1);
-                    color: #888;
+                    color: #b8acbf;
                     font-weight: 600;
                     text-transform: uppercase;
                     font-size: 0.8rem;
@@ -374,7 +374,7 @@ export default function DashboardPage() {
                 .empty-state {
                     text-align: center;
                     padding: 40px 0;
-                    color: #888;
+                    color: #b8acbf;
                 }
 
                 @media (max-width: 991px) {

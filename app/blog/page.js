@@ -3,6 +3,14 @@ import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
+export const metadata = {
+    title: 'Fragrance Journal',
+    description: 'Stories, olfactory notes, layering guides, and craftsmanship insights from AETHEL PARFUMS.',
+    alternates: {
+        canonical: '/blog',
+    },
+};
+
 export default async function BlogPage() {
     const posts = await prisma.blogPost.findMany({
         orderBy: { createdAt: 'desc' }

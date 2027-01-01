@@ -3,6 +3,22 @@ import { notFound } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
+export async function generateMetadata({ params }) {
+    const { slug } = await params;
+    try {
+        const page = await prisma.staticPage.findUnique({ where: { slug } });
+        if (!page) return { title: 'Page Not Found', robots: { index: false, follow: true } };
+        return {
+            title: page.title,
+            alternates: {
+                canonical: `/p/${slug}`,
+            },
+        };
+    } catch {
+        return { title: 'AETHEL PARFUMS' };
+    }
+}
+
 export default async function StaticPageView({ params }) {
     const { slug } = await params;
 

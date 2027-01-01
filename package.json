@@ -5,7 +5,7 @@
   "scripts": {
     "local": "npm run dev",
     "local:bootstrap": "npm run local:seed && npm run local",
-    "build": "cross-env PRISMA_DB_PROVIDER=sqlite prisma generate --schema prisma/schema.prisma && next build",
+    "build": "cross-env PRISMA_DB_PROVIDER=sqlite prisma generate --schema prisma/schema.prisma && next build --webpack",
     "dev": "cross-env PRISMA_DB_PROVIDER=sqlite SQLITE_DATABASE_URL=file:./prisma/dev.db prisma generate --schema prisma/schema.sqlite.prisma && cross-env PRISMA_DB_PROVIDER=sqlite SQLITE_DATABASE_URL=file:./prisma/dev.db prisma db push --schema prisma/schema.sqlite.prisma && cross-env PRISMA_DB_PROVIDER=sqlite SQLITE_DATABASE_URL=file:./prisma/dev.db next dev",
     "start": "cross-env PRISMA_DB_PROVIDER=sqlite SQLITE_DATABASE_URL=file:./prisma/dev.db prisma generate --schema prisma/schema.sqlite.prisma && cross-env PRISMA_DB_PROVIDER=sqlite SQLITE_DATABASE_URL=file:./prisma/dev.db prisma db push --schema prisma/schema.sqlite.prisma && cross-env PRISMA_DB_PROVIDER=sqlite SQLITE_DATABASE_URL=file:./prisma/dev.db next start",
     "local:seed": "npm run db:seed:sqlite:admin",
@@ -29,7 +29,7 @@
     "dotenv": "^17.3.1",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^0.577.0",
-    "next": "15.1.0",
+    "next": "16.1.5",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-quill-new": "^3.7.0",

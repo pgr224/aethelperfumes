@@ -41,14 +41,17 @@ export default function CookieBanner() {
           <ShieldCheck size={24} className="cookie-icon" />
         </div>
         <div className="cookie-content">
-          <h4>Privacy & Experience Settings</h4>
+          <h4>Privacy & Cookie Preferences</h4>
           <p>
-            We use cookies and behavioral analytics to elevate your perfume shopping experience, optimize recommendations, and deliver tailored offers. By clicking "Accept All", you consent to our privacy practices.
+            We use cookies for essential site functionality, analytics, and personalized content/ads in compliance with our{' '}
+            <a href="/p/privacy-policy" style={{ color: 'var(--color-gold)', textDecoration: 'underline' }}>Privacy Policy</a>
+            {' '}and{' '}
+            <a href="/p/cookie-policy" style={{ color: 'var(--color-gold)', textDecoration: 'underline' }}>Cookie Policy</a>.
           </p>
         </div>
         <div className="cookie-actions">
           <button onClick={() => handleAccept('essential')} className="btn btn-outline-sm">
-            Essential Only
+            Essential
           </button>
           <button onClick={() => handleAccept('all')} className="btn btn-gold-sm">
             Accept All

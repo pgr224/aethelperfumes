@@ -16,6 +16,7 @@ function ShopContent() {
 
     // Filters
     const [activeCategory, setActiveCategory] = useState(searchParams.get('category') || '');
+    const [activeIntensity, setActiveIntensity] = useState(searchParams.get('intensity') || '');
     const [sort, setSort] = useState('createdAt');
     const [search, setSearch] = useState(searchParams.get('search') || '');
     const [searchInput, setSearchInput] = useState(searchParams.get('search') || '');
@@ -24,6 +25,13 @@ function ShopContent() {
     const [inStockOnly, setInStockOnly] = useState(false);
     const [viewMode, setViewMode] = useState('grid');
     const [sidebarOpen, setSidebarOpen] = useState(false);
+
+    const INTENSITY_OPTIONS = [
+        { slug: 'parfum', label: 'Parfum (20–30%)' },
+        { slug: 'edp', label: 'Eau de Parfum (15–20%)' },
+        { slug: 'edt', label: 'Eau de Toilette (5–15%)' },
+        { slug: 'cologne', label: 'Cologne (2–5%)' },
+    ];
 
     // Sync with URL params (especially for search from header)
     useEffect(() => {
@@ -35,6 +43,10 @@ function ShopContent() {
         const cat = searchParams.get('category');
         if (cat !== null) {
             setActiveCategory(cat);
+        }
+        const intensity = searchParams.get('intensity');
+        if (intensity !== null) {
+            setActiveIntensity(intensity);
         }
     }, [searchParams]);
 
@@ -51,6 +63,7 @@ function ShopContent() {
         params.set('page', page);
         params.set('limit', limit);
         if (activeCategory) params.set('category', activeCategory);
+        if (activeIntensity) params.set('intensity', activeIntensity);
         if (search) params.set('search', search);
         if (inStockOnly) params.set('inStock', 'true');
 
@@ -65,7 +78,7 @@ function ShopContent() {
                 setTotal(data.pagination?.total || prods.length);
                 setLoading(false);
             });
-    }, [activeCategory, sort, search, page, minPrice, maxPrice, inStockOnly]);
+    }, [activeCategory, activeIntensity, sort, search, page, minPrice, maxPrice, inStockOnly]);
 
     useEffect(() => {
         fetchProducts();
@@ -74,7 +87,7 @@ function ShopContent() {
     // Reset page on filter change
     useEffect(() => {
         setPage(1);
-    }, [activeCategory, sort, search, minPrice, maxPrice, inStockOnly]);
+    }, [activeCategory, activeIntensity, sort, search, minPrice, maxPrice, inStockOnly]);
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -83,6 +96,7 @@ function ShopContent() {
 
     const clearFilters = () => {
         setActiveCategory('');
+        setActiveIntensity('');
         setSort('createdAt');
         setSearch('');
         setSearchInput('');
@@ -92,7 +106,7 @@ function ShopContent() {
         setPage(1);
     };
 
-    const activeFilterCount = [activeCategory, search, minPrice, maxPrice, inStockOnly].filter(Boolean).length;
+    const activeFilterCount = [activeCategory, activeIntensity, search, minPrice, maxPrice, inStockOnly].filter(Boolean).length;
     const totalPages = Math.ceil(total / limit);
 
     return (
@@ -166,6 +180,31 @@ function ShopContent() {
                             </ul>
                         </div>
 
+                        {/* Intensity */}
+                        <div className="sidebar-section">
+                            <h4 className="sidebar-section-title">Intensity</h4>
+                            <ul className="sidebar-category-list">
+                                <li>
+                                    <button
+                                        className={`sidebar-cat-btn ${activeIntensity === '' ? 'active' : ''}`}
+                                        onClick={() => setActiveIntensity('')}
+                                    >
+                                        <span>All Intensities</span>
+                                    </button>
+                                </li>
+                                {INTENSITY_OPTIONS.map(opt => (
+                                    <li key={opt.slug}>
+                                        <button
+                                            className={`sidebar-cat-btn ${activeIntensity === opt.slug ? 'active' : ''}`}
+                                            onClick={() => setActiveIntensity(opt.slug)}
+                                        >
+                                            <span>{opt.label}</span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
                         {/* Price Range */}
                         <div className="sidebar-section">
                             <h4 className="sidebar-section-title">Price Range</h4>
@@ -198,7 +237,7 @@ function ShopContent() {
                                     onChange={e => setInStockOnly(e.target.checked)}
                                 />
                                 <span className="toggle-track"></span>
-                                <span className="toggle-label">In Stock Only</span>
+                                <span className="toggle-label">In Stock</span>
                             </label>
                         </div>
 
@@ -227,6 +266,12 @@ function ShopContent() {
                                         <span className="active-filter-tag">
                                             {categories.find(c => c.slug === activeCategory)?.name}
                                             <button onClick={() => setActiveCategory('')}>×</button>
+                                        </span>
+                                    )}
+                                    {activeIntensity && (
+                                        <span className="active-filter-tag">
+                                            {INTENSITY_OPTIONS.find(i => i.slug === activeIntensity)?.label || activeIntensity}
+                                            <button onClick={() => setActiveIntensity('')}>×</button>
                                         </span>
                                     )}
                                     {search && (
@@ -320,7 +365,7 @@ function ShopContent() {
                     border-bottom: 1px solid rgba(201,169,110,0.1);
                     text-align: center;
                 }
-                .shop-header-desc { color: #888; font-size: 1rem; margin-top: 0.5rem; }
+                .shop-header-desc { color: #b8acbf; font-size: 1rem; margin-top: 0.5rem; }
 
                 .shop-layout {
                     display: grid;
@@ -356,7 +401,7 @@ function ShopContent() {
                     font-size: 0.7rem;
                     text-transform: uppercase;
                     letter-spacing: 0.15em;
-                    color: #666;
+                    color: #b0a4ba;
                     font-weight: 700;
                     margin-bottom: 14px;
                 }
@@ -394,7 +439,7 @@ function ShopContent() {
                     align-items: center;
                     background: none;
                     border: none;
-                    color: #999;
+                    color: #c6bcd0;
                     padding: 9px 12px;
                     border-radius: 6px;
                     cursor: pointer;
@@ -404,12 +449,12 @@ function ShopContent() {
                 }
                 .sidebar-cat-btn:hover { background: rgba(255,255,255,0.04); color: #fff; }
                 .sidebar-cat-btn.active { background: rgba(201,169,110,0.1); color: #c9a96e; font-weight: 600; }
-                .cat-count { font-size: 0.7rem; color: #555; background: rgba(255,255,255,0.05); padding: 2px 7px; border-radius: 10px; }
+                .cat-count { font-size: 0.7rem; color: #b0a4ba; background: rgba(255,255,255,0.08); padding: 2px 7px; border-radius: 10px; }
                 .sidebar-cat-btn.active .cat-count { color: #c9a96e; background: rgba(201,169,110,0.15); }
 
                 .price-range-inputs { display: flex; align-items: center; gap: 10px; }
                 .price-input { flex: 1; }
-                .price-separator { color: #555; font-size: 0.9rem; flex-shrink: 0; }
+                .price-separator { color: #a99db5; font-size: 0.9rem; flex-shrink: 0; }
 
                 .sidebar-toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; }
                 .sidebar-toggle input { display: none; }
@@ -451,7 +496,7 @@ function ShopContent() {
                 }
                 .shop-toolbar-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
                 .shop-toolbar-right { display: flex; align-items: center; gap: 12px; }
-                .product-count { font-size: 0.85rem; color: #888; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+                .product-count { font-size: 0.85rem; color: #b8acbf; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
                 .active-filter-tag {
                     display: inline-flex;
                     align-items: center;
@@ -488,7 +533,7 @@ function ShopContent() {
                 .view-btn {
                     background: none;
                     border: 1px solid rgba(255,255,255,0.1);
-                    color: #666;
+                    color: #b0a4ba;
                     width: 34px; height: 34px;
                     border-radius: 6px;
                     font-size: 1rem;
@@ -506,7 +551,7 @@ function ShopContent() {
                 .shop-empty { text-align: center; padding: 80px 20px; }
                 .shop-empty-icon { font-size: 3rem; margin-bottom: 20px; opacity: 0.4; }
                 .shop-empty h3 { font-size: 1.4rem; color: #fff; margin-bottom: 12px; }
-                .shop-empty p { color: #888; margin-bottom: 24px; }
+                .shop-empty p { color: #b8acbf; margin-bottom: 24px; }
 
                 /* ——— PAGINATION ——— */
                 .shop-pagination {
@@ -530,7 +575,7 @@ function ShopContent() {
                 }
                 .pagination-btn:hover:not(:disabled) { border-color: #c9a96e; color: #c9a96e; }
                 .pagination-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-                .pagination-info { color: #888; font-size: 0.85rem; }
+                .pagination-info { color: #b8acbf; font-size: 0.85rem; }
 
                 /* ——— MOBILE ——— */
                 .mobile-filter-btn { display: none; }

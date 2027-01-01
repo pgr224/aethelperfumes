@@ -1,14 +1,17 @@
 'use client';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { Heart, ShoppingBag, Share2 } from 'lucide-react';
+import { getSizeOptions, formatINR } from '@/lib/pricing';
 
 export default function ProductCard({ product }) {
-    const [isWishlisted, setIsWishlisted] = useState(false);
+    const [selectedVolume, setSelectedVolume] = useState('100ml');
     const [referralCode, setReferralCode] = useState(null);
 
+    const sizeOptions = product.sizeOptions || getSizeOptions(product);
+    const activeSize = sizeOptions.find(s => s.value === selectedVolume) || sizeOptions[sizeOptions.length - 1];
+    const startingPrice = sizeOptions[0]?.price ?? activeSize.price;
+
     useEffect(() => {
-        // Try to fetch the signed-in user's referral code once
         fetch('/api/user/profile')
             .then(res => res.ok ? res.json() : null)
             .then(data => {
@@ -16,7 +19,7 @@ export default function ProductCard({ product }) {
                     setReferralCode(data.profile.referralCode);
                 }
             })
-            .catch(() => {}); // silently fail if not logged in
+            .catch(() => {});
     }, []);
 
     const showToast = (message, type = 'success') => {
@@ -34,10 +37,10 @@ export default function ProductCard({ product }) {
             const res = await fetch('/api/cart', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ productId: product.id, quantity: 1 }),
+                body: JSON.stringify({ productId: product.id, volume: selectedVolume, quantity: 1 }),
             });
             if (res.ok) {
-                showToast('Added to cart');
+                showToast(`Added ${product.name} (${selectedVolume}) to cart`);
                 window.dispatchEvent(new Event('cart-updated'));
             }
         } catch (err) {
@@ -45,54 +48,39 @@ export default function ProductCard({ product }) {
         }
     };
 
-    const handleWishlist = (e) => {
+    const handleSizeClick = (e, value) => {
         e.preventDefault();
         e.stopPropagation();
-        setIsWishlisted(!isWishlisted);
-        showToast(!isWishlisted ? 'Added to favourites' : 'Removed from favourites');
+        setSelectedVolume(value);
     };
 
-    const handleShare = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-
-        let link = `${window.location.origin}/products/${product.slug}`;
-        if (referralCode) {
-            link += `?ref=${referralCode}`;
-        }
-
-        const shareText = `Check out ${product.name} from Aethel!`;
-
-        if (navigator.share) {
-            navigator.share({ title: product.name, text: shareText, url: link }).catch(() => {});
-        } else {
-            navigator.clipboard.writeText(link);
-            showToast(referralCode ? 'Referral link copied!' : 'Link copied to clipboard');
-        }
-    };
-
-    const mainImage = product.images?.[0] || 'https://via.placeholder.com/400x500?text=Aethel';
+    const mainImage = product.images?.[0] || '/images/aethel/athelstan.jpg';
     const isOutOfStock = !product.inStock || product.stock === 0;
+    const isCollectiveEligible = product.collectiveEligible !== false;
 
     return (
         <div className="pc">
             {/* Image Section */}
             <Link href={`/products/${product.slug}`} className="pc-image-wrap">
                 <img src={mainImage} alt={product.name} loading="lazy" className="pc-image" />
-                
-                {/* Secondary Badge (Top Left) */}
-                {(product.badge || isOutOfStock) && (
+
+                {/* Top Left Badge */}
+                {(product.badge || isOutOfStock) ? (
                     <span className={`pc-badge-top ${isOutOfStock ? 'pc-badge-oos' : 'pc-badge-accent'}`}>
                         {isOutOfStock ? 'Sold Out' : product.badge}
                     </span>
-                )}
+                ) : isCollectiveEligible ? (
+                    <span className="pc-badge-top pc-badge-bundle">
+                        20% off 3+
+                    </span>
+                ) : null}
 
                 {/* Rating Badge (Top Right) */}
                 {!isOutOfStock && product.rating && (
                     <div className="pc-rating-overlay">
                         <span className="star">★</span>
                         <span className="rating-val">{product.rating}</span>
-                        {product.reviewCount && <span className="review-count">| {product.reviewCount}</span>}
+                        {product.reviewCount ? <span className="review-count">| {product.reviewCount}</span> : null}
                     </div>
                 )}
 
@@ -109,16 +97,43 @@ export default function ProductCard({ product }) {
                 <Link href={`/products/${product.slug}`} className="pc-name-link">
                     <h3 className="pc-name">{product.name}</h3>
                 </Link>
+
+                {/* Compact ml pack size selector */}
+                <div className="pc-sizes" role="group" aria-label={`Select size for ${product.name}`}>
+                    {sizeOptions.map((opt) => (
+                        <button
+                            key={opt.value}
+                            type="button"
+                            className={`pc-size-pill ${selectedVolume === opt.value ? 'active' : ''}`}
+                            onClick={(e) => handleSizeClick(e, opt.value)}
+                            aria-pressed={selectedVolume === opt.value}
+                        >
+                            {opt.label}
+                        </button>
+                    ))}
+                </div>
+
                 <div className="pc-price">
-                    {product.salePrice ? (
+                    {activeSize.originalPrice ? (
                         <>
-                            <span className="pc-price-current">₹{product.salePrice.toLocaleString('en-IN')}</span>
-                            <span className="pc-price-original">₹{product.price.toLocaleString('en-IN')}</span>
+                            <span className="pc-price-current">{formatINR(activeSize.price)}</span>
+                            <span className="pc-price-original">{formatINR(activeSize.originalPrice)}</span>
                         </>
                     ) : (
-                        <span className="pc-price-current">₹{(product.price || 0).toLocaleString('en-IN')}</span>
+                        <span className="pc-price-current">{formatINR(activeSize.price)}</span>
+                    )}
+                    {isCollectiveEligible && (
+                        <span className="pc-price-collective" title="Price per bottle when buying 3+ items from this collection">
+                            Set of 3+: {formatINR(activeSize.collectivePrice)}
+                        </span>
                     )}
                 </div>
+
+                {selectedVolume !== '15ml' && (
+                    <div className="pc-price-from">
+                        {formatINR(startingPrice)} (15ml)
+                    </div>
+                )}
             </div>
 
             {/* Action Bar */}
@@ -128,7 +143,7 @@ export default function ProductCard({ product }) {
                     onClick={addToCart}
                     disabled={isOutOfStock}
                 >
-                    {isOutOfStock ? 'Out of stock' : 'Add to cart'}
+                    {isOutOfStock ? 'Out of stock' : `Add ${selectedVolume} · ${formatINR(activeSize.price)}`}
                 </button>
             </div>
         </div>

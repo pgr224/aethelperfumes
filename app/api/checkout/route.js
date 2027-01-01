@@ -3,12 +3,13 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { getUser } from '@/lib/auth';
 import { v4 as uuidv4 } from 'uuid';
+import { calculateCartPricing, normalizeVolume } from '@/lib/pricing';
 
 export async function POST(request) {
     try {
         const body = await request.json();
         const { 
-            firstName, lastName, email, address, city, zipCode, country, 
+            firstName, lastName, email, phone, address, city, state, zipCode, country, 
             items, couponCode, referralBalanceUsed, referralCode, paymentMethod
         } = body;
 
@@ -16,29 +17,62 @@ export async function POST(request) {
             return NextResponse.json({ error: 'Cart is empty' }, { status: 400 });
         }
 
+        // Enforce India-only delivery
+        const normalizedCountry = (country || 'IN').toString().trim().toUpperCase();
+        if (normalizedCountry !== 'IN') {
+            return NextResponse.json({
+                error: 'Shipping is available within India. International visitors may browse our online catalogue.'
+            }, { status: 400 });
+        }
+
+        // Validate 6-digit Indian PIN code
+        const cleanPincode = String(zipCode || '').trim();
+        if (!/^[1-8]\d{5}$/.test(cleanPincode)) {
+            return NextResponse.json({
+                error: 'Please enter a valid 6-digit Indian PIN code for delivery.'
+            }, { status: 400 });
+        }
+
+        // Validate allowed Indian payment methods
+        const allowedMethods = ['UPI', 'COD', 'RAZORPAY', 'CARD_IN', 'NETBANKING'];
+        const normalizedPayment = allowedMethods.includes((paymentMethod || '').toUpperCase())
+            ? paymentMethod.toUpperCase()
+            : 'UPI';
+
         const user = await getUser();
         let userId = user ? user.id : null;
 
         // --- Server-Side Validation & Calculation ---
         const order = await prisma.$transaction(async (tx) => {
-            // 1. Fetch Products and Calculate Subtotal
+            // 1. Fetch Products and Calculate Authoritative Subtotal + Collective 20% Discount (3+ items in same collection)
             const productIds = items.map(item => item.productId);
             const dbProducts = await tx.product.findMany({
-                where: { id: { in: productIds } }
+                where: { id: { in: productIds } },
+                include: { category: true }
             });
 
-            let serverSubtotal = 0;
-            const itemData = items.map(item => {
+            const cartLines = items.map(item => {
                 const product = dbProducts.find(p => p.id === item.productId);
                 if (!product) throw new Error(`Product ${item.productId} not found`);
-                const price = product.salePrice || product.price;
-                serverSubtotal += price * item.quantity;
                 return {
                     productId: product.id,
-                    quantity: item.quantity,
-                    price: price
+                    quantity: Math.max(1, parseInt(item.quantity, 10) || 1),
+                    volume: normalizeVolume(item.volume),
+                    product,
                 };
             });
+
+            const pricing = calculateCartPricing(cartLines);
+            const serverSubtotal = pricing.subtotal;
+            const serverCollectionDiscount = pricing.collectionDiscount;
+            const netSubtotalAfterBundle = pricing.discountedSubtotal;
+
+            const itemData = pricing.items.map(line => ({
+                productId: line.productId,
+                volume: line.volume,
+                quantity: line.quantity,
+                price: line.unitPrice,
+            }));
 
             // 2. Fetch Settings and Calculate Shipping
             const settingsList = await tx.siteSetting.findMany({
@@ -47,9 +81,9 @@ export async function POST(request) {
             const settings = settingsList.reduce((acc, s) => ({ ...acc, [s.key]: s.value }), {});
 
             let serverShipping = 0;
-            const freeThreshold = parseFloat(settings.freeShippingThreshold || '5000');
+            const freeThreshold = parseFloat(settings.freeShippingThreshold || '2500');
             
-            if (serverSubtotal < freeThreshold) {
+            if (netSubtotalAfterBundle < freeThreshold) {
                 const isSampleOnly = items.every(item => {
                     const p = dbProducts.find(prod => prod.id === item.productId);
                     return p?.slug.includes('sample');
@@ -58,9 +92,10 @@ export async function POST(request) {
                 if (isSampleOnly) {
                     serverShipping = parseFloat(settings.sampleShippingRate || '99');
                 } else {
-                    serverShipping = country === 'IN' 
-                        ? parseFloat(settings.shippingDomestic || '0') 
-                        : parseFloat(settings.shippingInternational || '50');
+                    const isMetro = ['110', '400', '560', '600', '700', '500', '380', '411'].some(prefix => cleanPincode.startsWith(prefix));
+                    serverShipping = isMetro
+                        ? parseFloat(settings.shippingDomestic || '0')
+                        : parseFloat(settings.shippingDomestic || '50');
                 }
             }
 
@@ -69,9 +104,9 @@ export async function POST(request) {
             if (couponCode) {
                 const coupon = await tx.coupon.findUnique({ where: { code: couponCode.toUpperCase() } });
                 if (coupon && coupon.isActive && (!coupon.expiryDate || new Date(coupon.expiryDate) > new Date()) && (!coupon.usageLimit || coupon.usedCount < coupon.usageLimit)) {
-                    if (!coupon.minOrderAmount || serverSubtotal >= coupon.minOrderAmount) {
+                    if (!coupon.minOrderAmount || netSubtotalAfterBundle >= coupon.minOrderAmount) {
                         if (coupon.discountType === 'PERCENTAGE') {
-                            serverCouponDiscount = serverSubtotal * (coupon.discountValue / 100);
+                            serverCouponDiscount = Math.round(netSubtotalAfterBundle * (coupon.discountValue / 100));
                             if (coupon.maxDiscount && serverCouponDiscount > coupon.maxDiscount) {
                                 serverCouponDiscount = coupon.maxDiscount;
                             }
@@ -103,32 +138,35 @@ export async function POST(request) {
             }
 
             // 5. Final Total
-            const serverTotal = Math.max(0, serverSubtotal + serverShipping - serverCouponDiscount - serverReferralDiscount);
+            const serverTotal = Math.max(0, netSubtotalAfterBundle + serverShipping - serverCouponDiscount - serverReferralDiscount);
 
             // 6. Create the order
             const initialHistory = JSON.stringify([{
                 status: 'pending',
                 timestamp: new Date().toISOString(),
                 actor: email,
-                note: 'Order placed successfully'
+                note: serverCollectionDiscount > 0
+                    ? `Order placed with 20% collective discount (-₹${serverCollectionDiscount})`
+                    : 'Order placed successfully'
             }]);
 
             const newOrder = await tx.order.create({
                 data: {
-                    orderNumber: `LUM-${uuidv4().substring(0, 8).toUpperCase()}`,
+                    orderNumber: `AET-${uuidv4().substring(0, 8).toUpperCase()}`,
                     userId,
                     email,
+                    phone: phone ? String(phone).trim() : null,
                     firstName,
                     lastName,
-                    address,
+                    address: state ? `${address}, ${state}` : address,
                     city,
-                    zipCode,
-                    country,
+                    zipCode: cleanPincode,
+                    country: 'IN',
                     subtotal: serverSubtotal,
                     shipping: serverShipping,
-                    discount: serverCouponDiscount + serverReferralDiscount,
+                    discount: serverCollectionDiscount + serverCouponDiscount + serverReferralDiscount,
                     couponCode: serverCouponDiscount > 0 ? couponCode : null,
-                    paymentMethod: paymentMethod || 'UPI',
+                    paymentMethod: normalizedPayment,
                     total: serverTotal,
                     status: 'pending',
                     statusHistory: initialHistory,

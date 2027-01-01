@@ -55,7 +55,10 @@ export const metadata = {
     images: ['/aethel_hero.png'],
   },
   icons: {
-    icon: '/favicon.ico',
+    icon: [
+      { url: '/icons/aethel-emblem.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico' },
+    ],
     shortcut: '/favicon.ico',
     apple: '/favicon.ico',
   },

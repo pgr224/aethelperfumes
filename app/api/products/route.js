@@ -1,6 +1,14 @@
 import prisma from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
+import { getSizeOptions, COLLECTION_DISCOUNT_MIN_ITEMS } from '@/lib/pricing';
+
+const INTENSITY_KEYWORDS = {
+    parfum: ['oud', 'amber', 'resin', 'incense', 'smoke', 'oak', 'leather', 'myrrh', 'saffron', 'vanilla'],
+    edp: ['rose', 'jasmine', 'musk', 'amber', 'sandalwood', 'vetiver', 'vanilla', 'patchouli', 'tonka', 'iris'],
+    edt: ['lily', 'jasmine', 'neroli', 'lavender', 'pear', 'peach', 'peony', 'iris', 'white', 'blossom', 'bergamot'],
+    cologne: ['citrus', 'bergamot', 'lemon', 'mint', 'pine', 'cypress', 'juniper', 'neroli', 'green tea', 'petitgrain', 'frost'],
+};
 
 export async function GET(request) {
     try {
@@ -23,6 +31,7 @@ export async function GET(request) {
         const page = parseInt(searchParams.get('page') || '1');
         const limit = parseInt(searchParams.get('limit') || '12');
         const search = searchParams.get('search');
+        const intensity = (searchParams.get('intensity') || '').trim().toLowerCase();
 
         // Check user tier for exclusive collections
         const { getUser } = await import('@/lib/auth');
@@ -33,6 +42,10 @@ export async function GET(request) {
         if (category) where.category = { slug: category };
         if (featured === 'true') where.featured = true;
         if (search) where.name = { contains: search };
+        if (searchParams.get('inStock') === 'true') {
+            where.inStock = true;
+            where.stock = { gt: 0 };
+        }
 
         // Exclude exclusive products unless user has the tier
         // Must use OR with null check - SQLite NOT excludes NULL rows
@@ -43,22 +56,59 @@ export async function GET(request) {
             ];
         }
 
-        const [products, total] = await Promise.all([
-            prisma.product.findMany({
+        let products;
+        let total;
+        if (intensity && INTENSITY_KEYWORDS[intensity]) {
+            const keywords = INTENSITY_KEYWORDS[intensity];
+            const allProducts = await prisma.product.findMany({
                 where,
                 include: { category: true },
                 orderBy: { [sort]: order },
-                skip: (page - 1) * limit,
-                take: limit,
-            }),
-            prisma.product.count({ where }),
-        ]);
+            });
+            const filtered = allProducts.filter(p => {
+                const hay = `${p.name} ${p.shortDesc || ''} ${p.notes || ''} ${p.description || ''}`.toLowerCase();
+                return keywords.some(k => hay.includes(k));
+            });
+            total = filtered.length;
+            products = filtered.slice((page - 1) * limit, page * limit);
+        } else {
+            [products, total] = await Promise.all([
+                prisma.product.findMany({
+                    where,
+                    include: { category: true },
+                    orderBy: { [sort]: order },
+                    skip: (page - 1) * limit,
+                    take: limit,
+                }),
+                prisma.product.count({ where }),
+            ]);
+        }
 
-        // Parse images JSON
-        const parsed = products.map(p => ({
-            ...p,
-            images: JSON.parse(p.images),
-        }));
+        // Count products per category to know if collective 20% off applies
+        const categoryCounts = await prisma.product.groupBy({
+            by: ['categoryId'],
+            _count: { id: true },
+        });
+        const countMap = Object.fromEntries(categoryCounts.map(c => [c.categoryId, c._count.id]));
+
+        // Parse images JSON and enrich with ml pack size pricing
+        const parsed = products.map(p => {
+            const sizeOptions = getSizeOptions(p);
+            let images = [];
+            try {
+                images = JSON.parse(p.images);
+            } catch {
+                images = [];
+            }
+            const catCount = countMap[p.categoryId] || 0;
+            return {
+                ...p,
+                images,
+                sizeOptions,
+                startingPrice: sizeOptions[0]?.price ?? p.price,
+                collectiveEligible: catCount >= COLLECTION_DISCOUNT_MIN_ITEMS,
+            };
+        });
 
         return NextResponse.json({
             products: parsed,

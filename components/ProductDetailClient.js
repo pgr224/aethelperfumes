@@ -82,7 +82,7 @@ export default function ProductDetailClient({ product, related = [], exclusiveEr
                         <div className="product-info-rating">
                             <div className="stars">
                                 {[...Array(5)].map((_, i) => (
-                                    <span key={i} style={{ color: i < Math.floor(product.rating) ? 'var(--color-gold)' : 'var(--color-charcoal)' }}>★</span>
+                                    <span key={i} style={{ color: i < Math.floor(product.rating) ? 'var(--color-gold)' : 'var(--text-muted)', opacity: i < Math.floor(product.rating) ? 1 : 0.45 }}>★</span>
                                 ))}
                             </div>
                             <span className="count">({product.reviewCount} Verified Reviews)</span>
@@ -143,14 +143,14 @@ export default function ProductDetailClient({ product, related = [], exclusiveEr
                                         <strong>Individual</strong>
                                         <span>1–2 bottles from {product.category?.name}</span>
                                     </div>
-                                    <span className="tier-price">{formatINR(activeSize.price)} each</span>
+                                    <span className="tier-price">{formatINR(activeSize.price)}</span>
                                 </div>
                                 <div className={`pricing-tier-row tier-collective ${isCollectiveActive ? 'unlocked' : ''}`}>
                                     <div>
                                         <strong>Collective Set (Save 20%)</strong>
                                         <span>Any 3+ items from {product.category?.name}</span>
                                     </div>
-                                    <span className="tier-price tier-price-gold">{formatINR(activeSize.collectivePrice)} each</span>
+                                    <span className="tier-price tier-price-gold">{formatINR(activeSize.collectivePrice)}</span>
                                 </div>
                                 <div className="pricing-tier-footer">
                                     <span>
@@ -221,8 +221,8 @@ export default function ProductDetailClient({ product, related = [], exclusiveEr
 
                         <PincodeChecker />
 
-                        <div style={{ marginTop: '20px', fontSize: '0.85rem', color: 'var(--color-gray)' }}>
-                            ✨ Express Delivery across India Only • 🌍 Global visitors may browse online • 🛡️ 100% Authentic Extrait de Parfum
+                        <div style={{ marginTop: '20px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                            ✨ Express India Delivery • 🌍 Global Catalogue • 🛡️ 100% Authentic Extrait de Parfum
                         </div>
                     </div>
                 </div>

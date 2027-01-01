@@ -6,22 +6,32 @@ async function main() {
     {
       title: 'Our Story',
       slug: 'about-us',
-      content: '<h2>The Essence of Lumière</h2><p>Born in the narrow streets of Grasse and inspired by the golden light of the Mediterranean...</p>'
+      content: '<h2>The Essence of AETHEL PARFUMS</h2><p>AETHEL PARFUMS unites royal heritage with modern haute parfumerie. Every extrait de parfum is crafted for enduring projection and pan-India delivery.</p>'
     },
     {
       title: 'Terms & Conditions',
-      slug: 'terms',
-      content: '<h2>Terms of Service</h2><p>By using Lumière Parfums, you agree to our terms of service...</p>'
+      slug: 'terms-conditions',
+      content: '<h2>Terms of Service</h2><p>By accessing AETHEL PARFUMS, you agree to our terms. Physical orders ship exclusively within India; global visitors may browse our online catalogue.</p>'
     },
     {
-      title: 'Shipping Policy',
-      slug: 'shipping-policy',
-      content: '<h2>Shipping Information</h2><p>We provide global shipping from our ateliers. India orders are dispatched via premium express...</p>'
+      title: 'Shipping & Returns',
+      slug: 'shipping-returns',
+      content: '<h2>Shipping Information (India Only)</h2><p>We currently deliver exclusively to serviceable PIN codes across India via Delhivery, Shiprocket, and India Post SpeedPost.</p>'
     },
     {
-        title: 'Privacy Policy',
-        slug: 'privacy-policy',
-        content: '<h2>Privacy Policy</h2><p>We respect your privacy and handle your data with the care it deserves.</p>'
+      title: 'Privacy Policy',
+      slug: 'privacy-policy',
+      content: '<h2>Privacy Policy</h2><p>We respect your privacy and handle your data transparently, including disclosures for analytics and Google AdSense advertising cookies.</p>'
+    },
+    {
+      title: 'Cookie Policy',
+      slug: 'cookie-policy',
+      content: '<h2>Cookie Policy</h2><p>We use essential, analytics, and optional advertising cookies. You can manage preferences at any time via your browser settings.</p>'
+    },
+    {
+      title: 'Disclaimer',
+      slug: 'disclaimer',
+      content: '<h2>Disclaimer</h2><p>Editorial content is provided for informational purposes. Scent longevity varies by skin chemistry and climate.</p>'
     }
   ];
 

@@ -71,7 +71,7 @@ export default function AboutPage() {
                 }
                 .about-intro p {
                     font-size: 1.2rem;
-                    color: #888;
+                    color: #b8acbf;
                     max-width: 800px;
                     margin: 0 auto;
                     line-height: 1.8;
@@ -93,7 +93,7 @@ export default function AboutPage() {
                     margin-bottom: 25px;
                 }
                 .about-text p {
-                    color: #888;
+                    color: #b8acbf;
                     font-size: 1.1rem;
                     line-height: 1.8;
                     margin-bottom: 20px;

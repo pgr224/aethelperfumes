@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingRoot: process.cwd(),
+  experimental: {
+    cpus: 1,
+  },
   images: {
     unoptimized: true,
   },

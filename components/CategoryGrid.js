@@ -12,13 +12,14 @@ export default function CategoryGrid({ settings = {} }) {
             .then(data => {
                 setCategories(data.categories || []);
                 setLoading(false);
-            });
+            })
+            .catch(() => setLoading(false));
     }, []);
 
-    // Mock groupings for demonstration, in a real app these could come from API
     const sections = [
         {
             title: settings.catTitle || 'Shop by Collection',
+            type: 'collection',
             items: categories.length > 0 ? categories : [
                 { id: 1, name: 'Floral', slug: 'floral', image: '/icons/floral.svg' },
                 { id: 2, name: 'Woody', slug: 'woody', image: '/icons/woody.svg' },
@@ -29,11 +30,12 @@ export default function CategoryGrid({ settings = {} }) {
         },
         {
             title: 'Shop by Intensity',
+            type: 'intensity',
             items: [
-                { id: 'p', name: 'Parfum', slug: 'parfum', image: '/icons/parfum.svg' },
-                { id: 'edp', name: 'Eau de Parfum', slug: 'edp', image: '/icons/edp.svg' },
-                { id: 'edt', name: 'Eau de Toilette', slug: 'edt', image: '/icons/edt.svg' },
-                { id: 'c', name: 'Cologne', slug: 'cologne', image: '/icons/cologne.svg' },
+                { id: 'p', name: 'Parfum', subtitle: '20–30%', slug: 'parfum', image: '/images/intensity/parfum.jpg', isPhoto: true },
+                { id: 'edp', name: 'Eau de Parfum', subtitle: '15–20%', slug: 'edp', image: '/images/intensity/edp.jpg', isPhoto: true },
+                { id: 'edt', name: 'Eau de Toilette', subtitle: '5–15%', slug: 'edt', image: '/images/intensity/edt.jpg', isPhoto: true },
+                { id: 'c', name: 'Cologne', subtitle: '2–5%', slug: 'cologne', image: '/images/intensity/cologne.jpg', isPhoto: true },
             ]
         }
     ];
@@ -62,24 +64,33 @@ export default function CategoryGrid({ settings = {} }) {
                     <div key={idx} className="shop-section">
                         <h2 className="shop-section-title">{section.title}</h2>
                         <div className="circle-grid">
-                            {section.items.map((item) => (
-                                <Link 
-                                    key={item.id} 
-                                    href={`/products?category=${item.slug}`} 
-                                    className="circle-item"
-                                >
-                                    <div className="circle-icon">
-                                        {item.image ? (
-                                            <img src={item.image} alt={item.name} />
-                                        ) : (
-                                            <div className="circle-placeholder">
-                                                {item.name.charAt(0)}
-                                            </div>
+                            {section.items.map((item) => {
+                                const href = section.type === 'intensity'
+                                    ? `/products?intensity=${item.slug}`
+                                    : `/products?category=${item.slug}`;
+                                const isPhoto = item.isPhoto || (item.image && !item.image.endsWith('.svg'));
+                                return (
+                                    <Link
+                                        key={item.id}
+                                        href={href}
+                                        className="circle-item"
+                                    >
+                                        <div className={`circle-icon ${isPhoto ? 'circle-icon-photo' : ''}`}>
+                                            {item.image ? (
+                                                <img src={item.image} alt={item.name} />
+                                            ) : (
+                                                <div className="circle-placeholder">
+                                                    {item.name.charAt(0)}
+                                                </div>
+                                            )}
+                                        </div>
+                                        <span className="circle-name">{item.name}</span>
+                                        {item.subtitle && (
+                                            <span className="circle-meta">{item.subtitle}</span>
                                         )}
-                                    </div>
-                                    <span className="circle-name">{item.name}</span>
-                                </Link>
-                            ))}
+                                    </Link>
+                                );
+                            })}
                         </div>
                     </div>
                 ))}

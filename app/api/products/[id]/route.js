@@ -1,6 +1,7 @@
 import prisma from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
+import { getSizeOptions, COLLECTION_DISCOUNT_MIN_ITEMS, COLLECTION_DISCOUNT_RATE } from '@/lib/pricing';
 
 export async function GET(request, { params }) {
     try {
@@ -39,6 +40,10 @@ export async function GET(request, { params }) {
         }
 
         product.images = JSON.parse(product.images);
+        const sizeOptions = getSizeOptions(product);
+        const categoryCount = await prisma.product.count({
+            where: { categoryId: product.categoryId },
+        });
 
         // Get related products from same category
         const related = await prisma.product.findMany({
@@ -48,8 +53,24 @@ export async function GET(request, { params }) {
         });
 
         return NextResponse.json({
-            product,
-            related: related.map(p => ({ ...p, images: JSON.parse(p.images) })),
+            product: {
+                ...product,
+                sizeOptions,
+                startingPrice: sizeOptions[0]?.price ?? product.price,
+                collectiveEligible: categoryCount >= COLLECTION_DISCOUNT_MIN_ITEMS,
+                collectiveDiscountPercent: Math.round(COLLECTION_DISCOUNT_RATE * 100),
+                collectionCount: categoryCount,
+            },
+            related: related.map(p => {
+                const relSizes = getSizeOptions(p);
+                return {
+                    ...p,
+                    images: JSON.parse(p.images),
+                    sizeOptions: relSizes,
+                    startingPrice: relSizes[0]?.price ?? p.price,
+                    collectiveEligible: categoryCount >= COLLECTION_DISCOUNT_MIN_ITEMS,
+                };
+            }),
         });
     } catch (error) {
         return NextResponse.json({ error: error.message }, { status: 500 });

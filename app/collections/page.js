@@ -1,9 +1,13 @@
 import prisma from '@/lib/prisma';
 import Link from 'next/link';
+import CollectionBundleAction from '@/components/CollectionBundleAction';
 
 export const metadata = {
-    title: 'Collections | AETHEL Paris',
-    description: 'Explore our curated fragrance collections — from Eau de Parfum to rare Oriental compositions and fresh Colognes.'
+    title: 'Collections | AETHEL PARFUMS',
+    description: 'Explore our curated fragrance collections — save 20% automatically when buying 3 or more fragrances from any collection.',
+    alternates: {
+        canonical: '/collections',
+    },
 };
 
 export const dynamic = 'force-dynamic';
@@ -11,6 +15,18 @@ export const dynamic = 'force-dynamic';
 export default async function CollectionsPage() {
     const categories = await prisma.category.findMany({
         include: {
+            products: {
+                select: {
+                    id: true,
+                    name: true,
+                    slug: true,
+                    price: true,
+                    salePrice: true,
+                    inStock: true,
+                    stock: true,
+                },
+                orderBy: { id: 'asc' },
+            },
             _count: { select: { products: true } }
         },
         orderBy: { id: 'asc' }
@@ -29,10 +45,10 @@ export default async function CollectionsPage() {
                 <div className="collections-hero-bg" />
                 <div className="container">
                     <div className="collections-hero-content">
-                        <span className="hero-eyebrow">Curated for You</span>
+                        <span className="hero-eyebrow">Curated Sets · Save 20% on 3+</span>
                         <h1 className="collections-hero-title">Our Collections</h1>
                         <p className="collections-hero-desc">
-                            Each collection is a world unto itself — a carefully composed olfactory narrative that speaks to a distinct character, spirit, and occasion.
+                            Choose individual bottles across four ml sizes (15ml, 30ml, 50ml, 100ml) or combine any 3+ fragrances from a collection to automatically unlock 20% collective savings.
                         </p>
                         <Link href="/products" className="btn btn-outline-dark">
                             Browse All Fragrances
@@ -71,16 +87,25 @@ export default async function CollectionsPage() {
                                     <h2 className="collection-name">{cat.name}</h2>
                                     <p className="collection-description">
                                         {cat.description ||
-                                            `A distinguished selection of ${cat.name.toLowerCase()} fragrances, each crafted to leave an unforgettable impression. Explore the full range and find your signature scent within this collection.`}
+                                            `A distinguished selection of ${cat.name.toLowerCase()} fragrances crafted to leave an unforgettable impression. Explore the full range and find your signature scent within this collection.`}
                                     </p>
                                     <div className="collection-meta">
                                         <span className="collection-count">{cat.productCount} Fragrances</span>
+                                        {cat.productCount >= 3 && (
+                                            <span className="collection-bundle-tag">20% Off Any 3+</span>
+                                        )}
                                     </div>
+
+                                    <CollectionBundleAction
+                                        categoryName={cat.name}
+                                        products={cat.products}
+                                    />
+
                                     <Link
                                         href={`/products?category=${cat.slug}`}
                                         className="collection-cta-btn"
                                     >
-                                        Explore Collection
+                                        Explore Individual Scents
                                         <span className="cta-arrow">→</span>
                                     </Link>
                                 </div>
@@ -96,7 +121,7 @@ export default async function CollectionsPage() {
                     <div className="bottom-cta-card">
                         <span className="section-subtitle">Bespoke Discovery</span>
                         <h2>Not sure where to start?</h2>
-                        <p>Browse our full boutique and use filters to discover fragrances by price, character, and availability.</p>
+                        <p>Browse our full boutique and filter by collection, intensity, ml size, or price.</p>
                         <Link href="/products" className="btn btn-primary">
                             Enter The Boutique
                         </Link>

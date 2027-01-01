@@ -73,10 +73,11 @@ model CartItem {
   sessionId String
   productId Int
   product   Product  @relation(fields: [productId], references: [id])
+  volume    String   @default("100ml")
   quantity  Int      @default(1)
   createdAt DateTime @default(now())
 
-  @@unique([sessionId, productId])
+  @@unique([sessionId, productId, volume])
 }
 
 model Order {
@@ -117,6 +118,7 @@ model OrderItem {
   order     Order   @relation(fields: [orderId], references: [id])
   productId Int
   product   Product @relation(fields: [productId], references: [id])
+  volume    String  @default("100ml")
   quantity  Int
   price     Float
 }

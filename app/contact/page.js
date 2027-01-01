@@ -56,7 +56,7 @@ export default function ContactPage() {
                             <div className="info-block">
                                 <span className="info-label">Hours</span>
                                 <h3>Atelier Hours</h3>
-                                <div style={{ whiteSpace: 'pre-line', color: '#888', fontSize: '1rem', lineHeight: '1.6' }}>
+                                <div style={{ whiteSpace: 'pre-line', color: '#b8acbf', fontSize: '1rem', lineHeight: '1.6' }}>
                                     {settings.contactHours || 'Monday — Friday: 10:00 - 18:00\nSaturday: 11:00 - 17:00'}
                                 </div>
                             </div>
@@ -123,7 +123,7 @@ export default function ContactPage() {
                     margin-bottom: 15px;
                 }
                 .contact-hero p {
-                    color: #888;
+                    color: #b8acbf;
                     font-size: 1.1rem;
                     max-width: 600px;
                     margin: 0 auto;
@@ -153,7 +153,7 @@ export default function ContactPage() {
                     margin-bottom: 10px;
                 }
                 .info-block p {
-                    color: #888;
+                    color: #b8acbf;
                     font-size: 1rem;
                     line-height: 1.6;
                 }

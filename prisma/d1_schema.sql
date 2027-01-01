@@ -57,6 +57,7 @@ CREATE TABLE "CartItem" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "sessionId" TEXT NOT NULL,
     "productId" INTEGER NOT NULL,
+    "volume" TEXT NOT NULL DEFAULT '100ml',
     "quantity" INTEGER NOT NULL DEFAULT 1,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "CartItem_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
@@ -99,6 +100,7 @@ CREATE TABLE "OrderItem" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "orderId" INTEGER NOT NULL,
     "productId" INTEGER NOT NULL,
+    "volume" TEXT NOT NULL DEFAULT '100ml',
     "quantity" INTEGER NOT NULL,
     "price" REAL NOT NULL,
     CONSTRAINT "OrderItem_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "Order" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -224,7 +226,7 @@ CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 CREATE UNIQUE INDEX "User_referralCode_key" ON "User"("referralCode");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "CartItem_sessionId_productId_key" ON "CartItem"("sessionId", "productId");
+CREATE UNIQUE INDEX "CartItem_sessionId_productId_volume_key" ON "CartItem"("sessionId", "productId", "volume");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Order_orderNumber_key" ON "Order"("orderNumber");

@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import AethelLogo from './AethelLogo';
 
 export default function Footer({ previewSettings = null, isPreview = false }) {
     const pathname = usePathname();
@@ -85,9 +86,12 @@ export default function Footer({ previewSettings = null, isPreview = false }) {
             <div className="container">
                 <div className="footer-main">
                     <div className="footer-about">
-                        <Link href="/" className="logo">
-                            {settings.logoUrl ? <img src={settings.logoUrl} alt="AETHEL" style={{ width: '120px' }} /> : 'AETHEL'}
-                            {!settings.logoUrl && <span>Paris</span>}
+                        <Link href="/" className="logo" aria-label="AETHEL PARFUMS Home">
+                            {settings.logoUrl ? (
+                                <img src={settings.logoUrl} alt="AETHEL PARFUMS" style={{ width: '132px', objectFit: 'contain' }} />
+                            ) : (
+                                <AethelLogo variant="footer" showTagline />
+                            )}
                         </Link>
                         <p>
                             {settings.footerAbout || "Crafting extraordinary fragrances that capture the essence of fleeting moments. Our scents are composed in Grasse, using the world's most precious ingredients."}
@@ -103,24 +107,32 @@ export default function Footer({ previewSettings = null, isPreview = false }) {
                         <h4>Boutique</h4>
                         <ul>
                             <li><Link href="/products">All Fragrances</Link></li>
-                            <li><Link href="/products?category=eau-de-parfum">Eau de Parfum</Link></li>
+                            <li><Link href="/collections">Collections</Link></li>
+                            <li><Link href="/products?category=kings-collection">Kings Collection</Link></li>
+                            <li><Link href="/products?category=queens-collection">Queens Collection</Link></li>
+                            <li><Link href="/products?category=kingdom-mystics-collection">Kingdom Mystics</Link></li>
+                            <li><Link href="/products?category=noble-court-collection">Noble Court</Link></li>
                         </ul>
                     </div>
 
                     <div className="footer-col">
                         <h4>Client Care</h4>
                         <ul>
+                            <li><Link href="/about">About AETHEL</Link></li>
                             <li><Link href="/contact">Contact Us</Link></li>
                             <li><Link href="/p/shipping-returns">Shipping & Returns</Link></li>
+                            <li><Link href="/referrals">Ambassador Program</Link></li>
                         </ul>
                     </div>
 
                     <div className="footer-col">
-                        <h4>Heritage</h4>
+                        <h4>Legal & Editorial</h4>
                         <ul>
-                            <li><Link href="/blog">Our Story</Link></li>
-                            <li><Link href="/p/terms-conditions">Terms & Conditions</Link></li>
+                            <li><Link href="/blog">Fragrance Journal</Link></li>
                             <li><Link href="/p/privacy-policy">Privacy Policy</Link></li>
+                            <li><Link href="/p/terms-conditions">Terms & Conditions</Link></li>
+                            <li><Link href="/p/cookie-policy">Cookie Policy</Link></li>
+                            <li><Link href="/p/disclaimer">Disclaimer</Link></li>
                         </ul>
                     </div>
                 </div>
@@ -128,7 +140,7 @@ export default function Footer({ previewSettings = null, isPreview = false }) {
 
             <div className="footer-bottom">
                 <div className="container">
-                    <p>&copy; {new Date().getFullYear()} AETHEL PARFUMS. {settings.copyrightText || 'ALL RIGHTS RESERVED.'}</p>
+                    <p>&copy; {new Date().getFullYear()} AETHEL PARFUMS. {settings.copyrightText || 'ALL RIGHTS RESERVED.'} • Pan-India Delivery.</p>
                 </div>
             </div>
         </footer>

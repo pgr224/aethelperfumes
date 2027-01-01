@@ -450,11 +450,11 @@ function AccountForms() {
                 .account-container { width: 100%; max-width: 500px; }
                 .account-card { padding: 40px; border-radius: 12px; background: rgba(20, 20, 20, 0.9); border: 1px solid rgba(201, 169, 110, 0.2); box-shadow: 0 20px 60px rgba(0,0,0,0.6); backdrop-filter: blur(20px); }
                 .account-tabs { display: flex; gap: 30px; margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-                .account-tab { background: none; border: none; color: #888; font-size: 1rem; font-weight: 600; padding-bottom: 12px; cursor: pointer; position: relative; transition: color 0.3s ease; }
+                .account-tab { background: none; border: none; color: #b0a4ba; font-size: 1rem; font-weight: 600; padding-bottom: 12px; cursor: pointer; position: relative; transition: color 0.3s ease; }
                 .account-tab.active { color: #c9a96e; }
                 .account-tab.active::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, #c9a96e, #e8d5a3); }
                 .form-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: #fff; margin-bottom: 10px; }
-                .form-subtitle { color: #888; font-size: 0.9rem; margin-bottom: 25px; line-height: 1.5; }
+                .form-subtitle { color: #b8acbf; font-size: 0.9rem; margin-bottom: 25px; line-height: 1.5; }
 
                 /* SSO Button */
                 .sso-btn {
@@ -479,15 +479,15 @@ function AccountForms() {
                 /* Divider */
                 .divider-container { display: flex; align-items: center; gap: 15px; margin: 25px 0; }
                 .divider-line { flex: 1; height: 1px; background: rgba(255, 255, 255, 0.1); }
-                .divider-text { color: #666; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; white-space: nowrap; }
+                .divider-text { color: #a99db5; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; white-space: nowrap; }
 
                 .form-group { margin-bottom: 20px; }
                 .form-group label { display: block; color: #ddd; font-size: 0.8rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
                 .form-group input { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); padding: 13px 16px; color: #fff; border-radius: 6px; outline: none; transition: all 0.3s ease; font-size: 0.95rem; }
                 .form-group input:focus { border-color: #c9a96e; box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.1); }
-                .form-group input::placeholder { color: #555; }
+                .form-group input::placeholder { color: #9a8fa4; }
                 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-                .form-options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; font-size: 0.85rem; color: #888; }
+                .form-options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; font-size: 0.85rem; color: #b8acbf; }
                 .forgot-link { background: none; border: none; color: #c9a96e; cursor: pointer; font-size: 0.85rem; padding: 0; transition: color 0.3s ease; }
                 .forgot-link:hover { color: #e8d5a3; text-decoration: underline; }
                 .checkbox-container { display: flex; align-items: center; cursor: pointer; user-select: none; gap: 8px; }
@@ -523,7 +523,7 @@ function AccountForms() {
                     position: absolute;
                     top: 16px; right: 18px;
                     background: none; border: none;
-                    color: #666; font-size: 1.2rem;
+                    color: #a99db5; font-size: 1.2rem;
                     cursor: pointer;
                     transition: color 0.3s;
                     padding: 4px 8px;
@@ -547,7 +547,7 @@ function AccountForms() {
                     margin-top: 16px;
                     background: none;
                     border: none;
-                    color: #888;
+                    color: #b8acbf;
                     font-size: 0.82rem;
                     cursor: pointer;
                     transition: color 0.3s;
