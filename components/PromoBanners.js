@@ -2,8 +2,8 @@ import Link from 'next/link';
 
 export default function PromoBanners() {
     const banners = [
-        { title: 'The Night Bloom', link: '/products?category=eau-de-parfum', label: 'Limited Edition', image: 'https://images.unsplash.com/photo-1549465220-1a8c9d3c2739?q=80&w=1000&auto=format&fit=crop' },
-        { title: 'Personalized Scent', link: '/consultation', label: 'Bespoke Services', image: 'https://images.unsplash.com/photo-1590736704728-f4730bb30770?q=80&w=1000&auto=format&fit=crop' },
+        { title: 'The Night Bloom', link: '/products?intensity=edp', label: 'Limited Edition', image: 'https://images.unsplash.com/photo-1549465220-1a8c9d3c2739?q=80&w=1000&auto=format&fit=crop' },
+        { title: 'Personalized Scent', link: '/contact', label: 'Bespoke Services', image: 'https://images.unsplash.com/photo-1590736704728-f4730bb30770?q=80&w=1000&auto=format&fit=crop' },
         { title: 'Grasse Heritage', link: '/about', label: 'Since 1924', image: 'https://images.unsplash.com/photo-1563170351-be82bc888bb4?q=80&w=1000&auto=format&fit=crop' },
     ];
 

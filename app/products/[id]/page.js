@@ -1,185 +1,175 @@
-'use client';
-import { useState, useEffect, use } from 'react';
-import { useRouter } from 'next/navigation';
-import ProductGrid from '@/components/ProductGrid';
-import PincodeChecker from '@/components/PincodeChecker';
+import prisma from '@/lib/prisma';
+import { notFound } from 'next/navigation';
+import ProductDetailClient from '@/components/ProductDetailClient';
+import { getSizeOptions, COLLECTION_DISCOUNT_MIN_ITEMS, COLLECTION_DISCOUNT_RATE } from '@/lib/pricing';
+import { SITE_URL, SITE_NAME } from '@/lib/site';
 
+export const dynamic = 'force-dynamic';
 
-export default function ProductDetail({ params }) {
-    const resolvedParams = use(params);
-    const [product, setProduct] = useState(null);
-    const [related, setRelated] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [quantity, setQuantity] = useState(1);
-    const [adding, setAdding] = useState(false);
-    const [exclusiveError, setExclusiveError] = useState(null);
+function parseImages(raw) {
+    if (Array.isArray(raw)) return raw;
+    try {
+        return JSON.parse(raw || '[]');
+    } catch {
+        return [];
+    }
+}
 
-    useEffect(() => {
-        fetch(`/api/products/${resolvedParams.id}`)
-            .then(res => res.json().then(data => ({ status: res.status, data })))
-            .then(({ status, data }) => {
-                if (status === 403 && data.exclusive) {
-                    setExclusiveError(data);
-                } else {
-                    setProduct(data.product);
-                    setRelated(data.related || []);
-                }
-                setLoading(false);
-            });
-    }, [resolvedParams.id]);
+async function loadProduct(id) {
+    if (/^\d+$/.test(String(id))) {
+        return prisma.product.findUnique({
+            where: { id: parseInt(id, 10) },
+            include: { category: true },
+        });
+    }
+    return prisma.product.findUnique({
+        where: { slug: String(id) },
+        include: { category: true },
+    });
+}
 
-    const addToCart = async () => {
-        setAdding(true);
-        try {
-            const res = await fetch('/api/cart', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ productId: product.id, quantity }),
-            });
-                if (res.ok) {
-                    // Show success toast
-                    const toast = document.createElement('div');
-                    toast.className = 'toast show toast-success';
-                    toast.textContent = `✨ Added ${quantity} item(s) to cart`;
-                    document.body.appendChild(toast);
-                    setTimeout(() => toast.remove(), 3000);
-                    window.dispatchEvent(new Event('cart-updated'));
-                }
-        } catch (err) {
-            console.error(err);
-        } finally {
-            setAdding(false);
+export async function generateMetadata({ params }) {
+    const { id } = await params;
+    try {
+        const product = await loadProduct(id);
+        if (!product) {
+            return {
+                title: 'Product Not Found',
+                robots: { index: false, follow: true },
+            };
         }
-    };
+        const images = parseImages(product.images);
+        const ogImage = images[0] || '/aethel_hero.png';
+        const canonicalPath = `/products/${product.slug}`;
+        const desc = product.shortDesc
+            ? `${product.name} — ${product.shortDesc}. ${product.description}`.slice(0, 160)
+            : (product.description || '').slice(0, 160);
 
-    if (loading) return <div className="section container skeleton" style={{ height: '80vh', marginTop: '100px' }}></div>;
-    
-    if (exclusiveError) {
-        return (
-            <div className="section container text-center" style={{ minHeight: '80vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                <div style={{ width: '80px', height: '80px', background: 'var(--color-gold)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '2rem' }}>
-                    <span style={{ fontSize: '2rem', color: '#000' }}>🔒</span>
-                </div>
-                <h1 className="section-title" style={{ color: 'var(--color-gold)' }}>Vault Locked</h1>
-                <p className="section-desc" style={{ maxWidth: '600px', margin: '0 auto 2rem' }}>
-                    This fragrance is an exclusive reserve crafted solely for our most dedicated ambassadors. 
-                    You must achieve {exclusiveError.requiredTier} status to unlock access.
-                </p>
-                <a href="/referrals" className="btn btn-outline-gold">
-                    View Ambassador Dashboard
-                </a>
-            </div>
-        );
+        return {
+            title: product.name,
+            description: desc,
+            alternates: {
+                canonical: canonicalPath,
+            },
+            openGraph: {
+                title: `${product.name} | ${SITE_NAME}`,
+                description: desc,
+                url: `${SITE_URL}${canonicalPath}`,
+                type: 'website',
+                images: [ogImage],
+            },
+        };
+    } catch {
+        return { title: 'Fragrance' };
+    }
+}
+
+export default async function ProductDetailPage({ params }) {
+    const { id } = await params;
+    const product = await loadProduct(id);
+
+    if (!product) {
+        notFound();
     }
 
-    if (!product) return <div className="section container"><h1>Product not found</h1></div>;
+    // Check ambassador-tier exclusivity without crashing SSR
+    if (product.exclusiveForTier) {
+        const { getUser } = await import('@/lib/auth');
+        const user = await getUser();
+        const userTier = user?.referralTier || 'BRONZE';
+        if (product.exclusiveForTier === 'GOLD' && userTier !== 'GOLD') {
+            return <ProductDetailClient product={null} related={[]} exclusiveError={{ requiredTier: 'GOLD' }} />;
+        }
+        if (product.exclusiveForTier === 'SILVER' && !['SILVER', 'GOLD'].includes(userTier)) {
+            return <ProductDetailClient product={null} related={[]} exclusiveError={{ requiredTier: 'SILVER' }} />;
+        }
+    }
 
-    const mainImage = product.images?.[0] || 'https://via.placeholder.com/800x1066?text=Product';
+    const images = parseImages(product.images);
+    const sizeOptions = getSizeOptions(product);
+    const categoryCount = await prisma.product.count({
+        where: { categoryId: product.categoryId },
+    });
+
+    const relatedRaw = await prisma.product.findMany({
+        where: { categoryId: product.categoryId, id: { not: product.id } },
+        take: 4,
+        include: { category: true },
+    });
+
+    const enrichedProduct = {
+        ...product,
+        images,
+        sizeOptions,
+        startingPrice: sizeOptions[0]?.price ?? product.price,
+        collectiveEligible: categoryCount >= COLLECTION_DISCOUNT_MIN_ITEMS,
+        collectiveDiscountPercent: Math.round(COLLECTION_DISCOUNT_RATE * 100),
+        collectionCount: categoryCount,
+    };
+
+    const enrichedRelated = relatedRaw.map((p) => {
+        const relSizes = getSizeOptions(p);
+        return {
+            ...p,
+            images: parseImages(p.images),
+            sizeOptions: relSizes,
+            startingPrice: relSizes[0]?.price ?? p.price,
+            collectiveEligible: categoryCount >= COLLECTION_DISCOUNT_MIN_ITEMS,
+        };
+    });
+
+    const jsonLdImages = (images.length ? images : ['/images/aethel/athelstan.jpg']).map((img) =>
+        img.startsWith('http') ? img : `${SITE_URL}${img.startsWith('/') ? '' : '/'}${img}`
+    );
+
+    const schema = {
+        '@context': 'https://schema.org/',
+        '@graph': [
+            {
+                '@type': 'Product',
+                name: product.name,
+                image: jsonLdImages,
+                description: product.description,
+                sku: product.slug,
+                brand: {
+                    '@type': 'Brand',
+                    name: SITE_NAME,
+                },
+                aggregateRating: {
+                    '@type': 'AggregateRating',
+                    ratingValue: product.rating || 4.8,
+                    reviewCount: Math.max(1, product.reviewCount || 12),
+                },
+                offers: {
+                    '@type': 'AggregateOffer',
+                    url: `${SITE_URL}/products/${product.slug}`,
+                    priceCurrency: 'INR',
+                    lowPrice: sizeOptions[0]?.price ?? product.price,
+                    highPrice: sizeOptions[sizeOptions.length - 1]?.price ?? product.price,
+                    offerCount: sizeOptions.length,
+                    availability: product.inStock && product.stock > 0
+                        ? 'https://schema.org/InStock'
+                        : 'https://schema.org/OutOfStock',
+                },
+            },
+            {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+                    { '@type': 'ListItem', position: 2, name: 'Fragrances', item: `${SITE_URL}/products` },
+                    { '@type': 'ListItem', position: 3, name: product.name, item: `${SITE_URL}/products/${product.slug}` },
+                ],
+            },
+        ],
+    };
 
     return (
-        <div className="product-detail">
-            <div className="container">
-                <div className="product-detail-grid">
-                    <div className="product-gallery">
-                        <div className="product-gallery-main">
-                            <img src={mainImage} alt={product.name} />
-                        </div>
-                    </div>
-
-                    <div className="product-info">
-                        <div className="product-info-category">{product.category?.name}</div>
-                        <h1 className="product-info-name">{product.name}</h1>
-
-                        <div className="product-info-rating">
-                            <div className="stars">
-                                {[...Array(5)].map((_, i) => (
-                                    <span key={i} style={{ color: i < Math.floor(product.rating) ? 'var(--color-gold)' : 'var(--color-charcoal)' }}>★</span>
-                                ))}
-                            </div>
-                            <span className="count">({product.reviewCount} Verified Reviews)</span>
-                        </div>
-
-                        <div className="product-info-price">
-                            {product.salePrice ? (
-                                <>
-                                    <span className="current">₹{product.salePrice.toLocaleString('en-IN')}</span>
-                                    <span className="original">₹{product.price.toLocaleString('en-IN')}</span>
-                                    <span className="discount">-{Math.round((1 - product.salePrice / product.price) * 100)}%</span>
-                                </>
-                            ) : (
-                                <span className="current">₹{(product.price || 0).toLocaleString('en-IN')}</span>
-                            )}
-                        </div>
-
-                        <p className="product-info-desc">{product.description}</p>
-
-                        <div className="product-info-notes">
-                            <h4>Olfactory Profile</h4>
-                            <p>{product.notes || 'Curated blend of rare accords.'}</p>
-                            <div style={{ marginTop: '10px', fontSize: '0.8rem', color: 'var(--color-gold)' }}>
-                                Concentration: {product.volume || '100ml Extrait'}
-                            </div>
-                        </div>
-
-                        <div className="product-info-quantity">
-                            <span>Quantity:</span>
-                            <div className="quantity-selector">
-                                <button onClick={() => setQuantity(Math.max(1, quantity - 1))}>−</button>
-                                <div className="qty">{quantity}</div>
-                                <button onClick={() => setQuantity(quantity + 1)}>+</button>
-                            </div>
-                        </div>
-
-                        <div className="product-info-actions">
-                            <button
-                                className="btn btn-primary btn-lg"
-                                onClick={addToCart}
-                                disabled={adding || !product.inStock || product.stock === 0}
-                            >
-                                {adding ? 'Adding...' : (!product.inStock || product.stock === 0) ? 'Out of Stock' : 'Add to Cart'}
-                            </button>
-                        </div>
-
-                        {/* Pincode Serviceability Widget */}
-                        <PincodeChecker />
-
-                        <div style={{ marginTop: '20px', fontSize: '0.85rem', color: 'var(--color-gray)' }}>
-                            ✨ Express Delivery across India • 🛡️ 100% Authentic Luxury Fragrance
-                        </div>
-
-                        {/* JSON-LD Schema Markup for SEO */}
-                        <script
-                            type="application/ld+json"
-                            dangerouslySetInnerHTML={{
-                                __html: JSON.stringify({
-                                    '@context': 'https://schema.org/',
-                                    '@type': 'Product',
-                                    name: product.name,
-                                    image: mainImage,
-                                    description: product.description,
-                                    offers: {
-                                        '@type': 'Offer',
-                                        priceCurrency: 'INR',
-                                        price: product.salePrice || product.price,
-                                        availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
-                                    }
-                                })
-                            }}
-                        />
-
-                    </div>
-                </div>
-
-                {related.length > 0 && (
-                    <section className="section" style={{ marginTop: '4rem' }}>
-                        <div className="section-header">
-                            <span className="section-subtitle">Discovery</span>
-                            <h2 className="section-title">You May Also Seek</h2>
-                        </div>
-                        <ProductGrid products={related} />
-                    </section>
-                )}
-            </div>
-        </div>
+        <>
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+            />
+            <ProductDetailClient product={enrichedProduct} related={enrichedRelated} />
+        </>
     );
 }

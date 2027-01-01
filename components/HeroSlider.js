@@ -11,19 +11,12 @@ export default function HeroSlider() {
 
     useEffect(() => {
         fetch('/api/hero')
-            .then(res => res.json())
+            .then(res => res.ok ? res.json() : { slides: [] })
             .then(data => {
                 setSlides(data.slides || []);
                 setLoading(false);
-            });
-        
-        // Fetch active promo for countdown
-        fetch('/api/admin/promotions')
-            .then(res => res.json())
-            .then(data => {
-                const active = data.promotions?.find(p => p.status === 'active');
-                if (active) setActivePromo(active);
-            });
+            })
+            .catch(() => setLoading(false));
     }, []);
 
     useEffect(() => {

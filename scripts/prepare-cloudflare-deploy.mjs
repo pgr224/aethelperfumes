@@ -10,7 +10,22 @@ const routesPath = path.join(outputDir, '_routes.json');
 const routesPayload = {
   version: 1,
   include: ['/*'],
-  exclude: ['/_next/static/*', '/images/*', '/uploads/*']
+  exclude: [
+    '/_next/static/*',
+    '/images/*',
+    '/uploads/*',
+    '/icons/*',
+    '/favicon.ico',
+    '/ads.txt',
+    '/aethel_hero.png',
+    '/aethel_logo.png',
+    '/hero-beauty.png',
+    '/file.svg',
+    '/globe.svg',
+    '/next.svg',
+    '/vercel.svg',
+    '/window.svg',
+  ]
 };
 
 function copyRecursive(src, dest) {

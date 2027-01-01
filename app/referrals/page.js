@@ -64,7 +64,7 @@ export default function ReferralDashboard() {
 
     const copyCode = () => {
         if (!data || !data.referralCode) return;
-        const referralLink = `${window.location.origin}/register?ref=${data.referralCode}`;
+        const referralLink = `${window.location.origin}/account?ref=${data.referralCode}`;
         navigator.clipboard.writeText(referralLink);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
@@ -217,7 +217,7 @@ export default function ReferralDashboard() {
         </div>
     );
 
-    const referralLink = `${window.location.origin}/register?ref=${data.referralCode}`;
+    const referralLink = `${window.location.origin}/account?ref=${data.referralCode}`;
     const tier = data.tier || 'BRONZE';
 
     const getTierIcon = () => {
